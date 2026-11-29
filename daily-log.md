@@ -1,5 +1,34 @@
 # Daily Log
 
+## 2026-11-28 — Demo video captions restyled
+**Done**
+- Victor didn't like the burned-in captions (full line in a dark pill). Mocked up four overlay styles and a caption strip on a real frame, then rendered two full videos with word-by-word captions (2-3 words at a time, spoken word in Canary yellow, Helvetica Neue Bold): one over the video, one in a navy strip under it.
+- **Chosen: the strip**, now `docs/demo/canary-demo-subtitled.mp4` (1920x1230). Captions never cover dashboard text, which mattered on busy screens like the agents section. New script `docs/demo/build/karaoke.py` (`strip` or `overlay` mode) builds it from `words.json` and the section files in `build/build/`, with the same transcription fixes as the .srt.
+- Cleaned up with Victor's OK: deleted the old pill-caption video, the overlay test video, and `build/subtitle.py` (plus its `build/subs/` images). `karaoke.py strip` now writes straight to `canary-demo-subtitled.mp4`.
+- **Cost:** $0. Balance about $7.04.
+
+- Victor chose not to re-record the "hundreds of banks" take (really 100); the post says 100.
+- LinkedIn post written with Victor (about 170 words, story first, explains SVB and the name, the miss in plain words, stack line, links, "Research tool, not financial advice"): `docs/demo/linkedin-post.md`. Post it with `canary-demo-subtitled.mp4` as a native video; captions are burned in, so no .srt.
+
+- README highlight GIF: `docs/screenshots/demo.gif` (about 31 s, 1.6 MB, 960px, silent): search SVB, watchlist sizes, SVB on the 2023 page, Ask Canary answer, end card. Agents scene left out (`replay.gif` covers it). Built by `docs/demo/build/gif.sh`. Added to the top of the README (branch `readme-demo-gif`), with the two stale "demo video still to come" lines updated (and the Ask Canary chat marked live; PR #29 merged 2026-11-21).
+- Committed the demo's scripts, word timings, captions (.srt), voiceover script and LinkedIn post. The videos, clips, voice recordings and temp build files are gitignored (large or personal).
+
+**Next**
+- Victor merges the README PR and posts on LinkedIn.
+- Then add a "Watch the full demo" link to the post in the README (two lines say "to be linked once posted").
+- Decide what from `docs/demo/` to commit (videos are about 9-10 MB; keep them out of git and link to the post instead?).
+
+## 2026-11-27 — Demo video first cut
+**Done**
+- Victor recorded six voiceover takes (copied to `docs/demo/voice/`). Transcribed locally with faster-whisper (small.en, free) for word timings and captions; the takes match `script.md` almost word for word.
+- Built `docs/demo/canary-demo.mp4` (2:20, 1080p, 8.5 MB, voice normalized to about -16 LUFS) and `docs/demo/canary-demo.srt` (45 captions for LinkedIn's caption upload) with ffmpeg. Cuts fall on the spoken words: section 3 cuts to the 2023 page on "But it missed SVB", section 5 on "And Ask Canary". The agents and typing run at 2x, and the Ask Canary answer is zoomed so it can be read on a phone. The end card (logo, URL, GitHub, "Research tool, not financial advice") comes in on "It's live at...". Nothing committed. The build script, transcriber and word timings are in `docs/demo/build/`; to rebuild, run `build.py` with a Python that has Pillow (it writes temporary files to `docs/demo/build/build/`).
+- Burned-in captions too: `docs/demo/canary-demo-subtitled.mp4` (white Helvetica Neue on a soft dark pill, bottom centre). This ffmpeg has no libass, so `build/subtitle.py` draws each caption as a PNG and overlays it at its time. Caption fixes: whisper's split words glued back together ("SVB", the URL) and a few punctuation fixes.
+- **Cost:** $0. Balance about $7.04.
+
+**Next**
+- Victor watches the cut. Possible fix: in "The ai agents" the transcriber heard "For **hundreds** of banks", but the real number is 100 (61 + 39); re-record that take if so.
+- Then the LinkedIn post, and a short GIF for the README.
+
 ## 2026-11-26 — Keep-alive now visits with a real browser
 **Done**
 - Found that the curl keep-alive (PR #33) couldn't tell whether the app was awake. Its 200 comes from Streamlit Cloud's page shell (about 10 KB), which is the same awake or asleep, and curl never opens the app's live connection, so it most likely wasn't a visit. GitHub also ran the 8-hour schedule late: 3 runs out of 5, gaps of about 11.5 and 12 hours.
