@@ -20,7 +20,7 @@
 
 **Next**
 - Victor merges the keep-alive PR; watch for red `ASLEEP` runs over the next few days.
-- Victor posts on LinkedIn (video `canary-demo-subtitled.mp4`, thumbnail v2, text from `linkedin-post.md`).
+- Post is drafted on LinkedIn; Victor posts it Monday 2026-11-30 (video `canary-demo-subtitled.mp4`, thumbnail v2, text from `linkedin-post.md`).
 - Then add a "Watch the full demo" link to the post in the README (two lines say "to be linked once posted"), and commit the thumbnail and its scripts.
 
 ## 2026-11-27 — Demo video first cut
