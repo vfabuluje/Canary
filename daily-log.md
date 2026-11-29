@@ -1,6 +1,6 @@
 # Daily Log
 
-## 2026-11-28 — Demo video captions restyled
+## 2026-11-28 — Demo captions, LinkedIn post, README GIF, thumbnail, hourly keep-alive
 **Done**
 - Victor didn't like the burned-in captions (full line in a dark pill). Mocked up four overlay styles and a caption strip on a real frame, then rendered two full videos with word-by-word captions (2-3 words at a time, spoken word in Canary yellow, Helvetica Neue Bold): one over the video, one in a navy strip under it.
 - **Chosen: the strip**, now `docs/demo/canary-demo-subtitled.mp4` (1920x1230). Captions never cover dashboard text, which mattered on busy screens like the agents section. New script `docs/demo/build/karaoke.py` (`strip` or `overlay` mode) builds it from `words.json` and the section files in `build/build/`, with the same transcription fixes as the .srt.
@@ -13,10 +13,15 @@
 - README highlight GIF: `docs/screenshots/demo.gif` (about 31 s, 1.6 MB, 960px, silent): search SVB, watchlist sizes, SVB on the 2023 page, Ask Canary answer, end card. Agents scene left out (`replay.gif` covers it). Built by `docs/demo/build/gif.sh`. Added to the top of the README (branch `readme-demo-gif`), with the two stale "demo video still to come" lines updated (and the Ask Canary chat marked live; PR #29 merged 2026-11-21).
 - Committed the demo's scripts, word timings, captions (.srt), voiceover script and LinkedIn post. The videos, clips, voice recordings and temp build files are gitignored (large or personal).
 
+- README PR #35 merged.
+- Post bolding: four phrases marked with `**` in `linkedin-post.md` (LinkedIn has no formatting; Victor bolds them with a Unicode tool).
+- Video thumbnail, two versions (1920x1230, same shape as the video): `docs/demo/thumbnail.png` (headline, "21 of 29 / then it missed SVB", SVB's risk chart) and **`docs/demo/thumbnail-v2.png` (chosen)**: big Canary logo, "COULD IT HAVE CAUGHT SVB?" in Press Start 2P, the "FAILED · NOT FLAGGED" badge, a 16px theme-navy (#1e2240) border. Scripts `docs/demo/build/thumbnail.py` and `thumbnail_v2.py` (font downloaded from Google Fonts, not committed). Not committed yet.
+- **Keep-alive:** the 2026-11-27 21:24 UTC run found the app asleep, woke it (first real test of the wake-up click; it worked) and went red with `ASLEEP`, as designed. Cause: GitHub fired the 6-hour schedule only about twice a day (gaps 10.5-14.8 h; 12.7 h before that run), past Streamlit's roughly 12-hour sleep timer. Branch `keep-alive-hourly`: cron every hour at :23, `actions/checkout` and `setup-python` bumped v4/v5 to v7 (Node 20 deprecation warning), decision [[decisions/0025-keep-alive-ping]] revised.
+
 **Next**
-- Victor merges the README PR and posts on LinkedIn.
-- Then add a "Watch the full demo" link to the post in the README (two lines say "to be linked once posted").
-- Decide what from `docs/demo/` to commit (videos are about 9-10 MB; keep them out of git and link to the post instead?).
+- Victor merges the keep-alive PR; watch for red `ASLEEP` runs over the next few days.
+- Victor posts on LinkedIn (video `canary-demo-subtitled.mp4`, thumbnail v2, text from `linkedin-post.md`).
+- Then add a "Watch the full demo" link to the post in the README (two lines say "to be linked once posted"), and commit the thumbnail and its scripts.
 
 ## 2026-11-27 — Demo video first cut
 **Done**
