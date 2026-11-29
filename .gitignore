@@ -50,3 +50,9 @@ logs/
 .vscode/
 .idea/
 warehouse/.user.yml
+
+# --- demo video media (large or personal; the post links to the video) ---
+docs/demo/*.mp4
+docs/demo/clips/
+docs/demo/voice/
+docs/demo/build/build/

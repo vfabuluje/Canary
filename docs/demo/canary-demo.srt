@@ -1,0 +1,180 @@
+1
+00:00:00,200 --> 00:00:04,340
+In March 2023, Silicon Valley Bank
+
+2
+00:00:04,360 --> 00:00:07,780
+lost $42 billion in deposits in a single
+
+3
+00:00:07,800 --> 00:00:09,360
+day and failed.
+
+4
+00:00:09,880 --> 00:00:11,320
+The warning signs were in its public
+
+5
+00:00:11,340 --> 00:00:14,720
+filings months earlier, so I asked,
+
+6
+00:00:14,980 --> 00:00:16,700
+could a model built only on public
+
+7
+00:00:16,720 --> 00:00:18,360
+data have caught it?
+
+8
+00:00:20,220 --> 00:00:21,760
+This is Canary.
+
+9
+00:00:22,280 --> 00:00:25,020
+Every quarter, it reads the FDIC call
+
+10
+00:00:25,040 --> 00:00:27,440
+report of every insured bank in the
+
+11
+00:00:27,460 --> 00:00:30,160
+US and ranks each bank by its risk
+
+12
+00:00:30,180 --> 00:00:31,800
+of failing within a year.
+
+13
+00:00:31,980 --> 00:00:35,460
+Behind it's a pipeline on AWS, S3,
+
+14
+00:00:35,600 --> 00:00:38,760
+Athena, and dbt, and an XGBoost model
+
+15
+00:00:38,780 --> 00:00:42,600
+trained on 2001 to 2014 and tested
+
+16
+00:00:42,620 --> 00:00:45,700
+once on 2016 to 2024.
+
+17
+00:00:47,367 --> 00:00:50,847
+On those test years, it caught 21 of
+
+18
+00:00:50,867 --> 00:00:54,367
+29 failing banks, usually 9 to 12 months
+
+19
+00:00:54,387 --> 00:00:57,127
+early and it ranked banks better than
+
+20
+00:00:57,147 --> 00:00:58,867
+the classic Texas ratio.
+
+21
+00:00:59,287 --> 00:01:01,607
+But it missed SVB.
+
+22
+00:01:01,747 --> 00:01:03,987
+Right before it failed, the model rated
+
+23
+00:01:04,007 --> 00:01:06,907
+SVB safer than most banks.
+
+24
+00:01:08,867 --> 00:01:12,447
+The model learned from the 2008 crisis
+
+25
+00:01:12,467 --> 00:01:15,307
+when banks failed on bad loans.
+
+26
+00:01:15,607 --> 00:01:18,307
+SVB's loans were fine.
+
+27
+00:01:18,607 --> 00:01:20,687
+Its bonds lost about all of its equity
+
+28
+00:01:20,707 --> 00:01:23,827
+and most of its depositors were uninsured.
+
+29
+00:01:24,227 --> 00:01:26,287
+The model had almost never seen that
+
+30
+00:01:26,307 --> 00:01:29,287
+and the run took a day, faster than
+
+31
+00:01:29,307 --> 00:01:31,007
+quarterly data can see.
+
+32
+00:01:33,040 --> 00:01:36,740
+For hundreds of banks, three AI agents
+
+33
+00:01:36,760 --> 00:01:39,320
+built on Claude write a risk report.
+
+34
+00:01:39,480 --> 00:01:42,340
+One reads trends, one compares peers,
+
+35
+00:01:42,360 --> 00:01:43,700
+and one writes memos.
+
+36
+00:01:44,980 --> 00:01:47,320
+Code checks every number against the
+
+37
+00:01:47,340 --> 00:01:49,480
+bank's real data and rejects anything
+
+38
+00:01:49,500 --> 00:01:50,500
+it can't trace.
+
+39
+00:01:50,520 --> 00:01:54,180
+And Ask Canary answers questions the
+
+40
+00:01:54,200 --> 00:01:56,680
+same way with checked numbers only.
+
+41
+00:02:03,860 --> 00:02:06,980
+Canary is a research tool, not financial
+
+42
+00:02:07,000 --> 00:02:09,640
+advice. The lesson for me: a model
+
+43
+00:02:09,660 --> 00:02:12,140
+is ready for the last crisis, not the
+
+44
+00:02:12,160 --> 00:02:16,240
+next one. It's live at canarybank.streamlit.app
+
+45
+00:02:16,260 --> 00:02:17,880
+and the code is on GitHub.
+
