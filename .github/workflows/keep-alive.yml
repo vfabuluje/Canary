@@ -6,9 +6,11 @@ name: Keep dashboard awake
 # Scheduled runs only fire from the default branch.
 on:
   schedule:
-    # Every 6 hours at :23. GitHub often starts top-of-the-hour runs hours
-    # late or skips them; an odd minute and a shorter gap keep us under 12 h.
-    - cron: "23 */6 * * *"
+    # Every hour at :23. GitHub skips many scheduled runs: the 6-hour
+    # schedule fired only about twice a day (gaps up to 12.7 h, and the app
+    # fell asleep on 2026-11-27). Hourly keeps the gaps well under 12 h even
+    # if most runs are dropped. Free for a public repo.
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,8 +23,8 @@ jobs:
     env:
       APP_URL: https://canarybank.streamlit.app/
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Playwright and Chromium
