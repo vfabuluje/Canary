@@ -55,4 +55,5 @@ warehouse/.user.yml
 docs/demo/*.mp4
 docs/demo/clips/
 docs/demo/voice/
+!docs/demo/build/
 docs/demo/build/build/
