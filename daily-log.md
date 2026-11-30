@@ -7,7 +7,7 @@
 - Committed both thumbnails and their scripts (`docs/demo/thumbnail*.png`, `docs/demo/build/thumbnail*.py`).
 - Keep-alive: all runs green since PR #36. GitHub fires the hourly schedule only every 6.5-10 h, still under Streamlit's ~12 h sleep timer.
 - README PR #37 merged.
-- **First 5 hours on LinkedIn:** about 370 impressions, 26 reactions, 8 comments, 3 reposts. GitHub repo traffic for today wasn't in yet (it runs about a day behind). Visitor counts for the dashboard are in Streamlit's app menu (⋮ > Analytics); the keep-alive bot may be counted as a viewer.
+- **First 5 hours on LinkedIn:** about 370 impressions, 26 reactions, 7 comments from others, 3 reposts. GitHub repo traffic for today wasn't in yet (it runs about a day behind). Visitor counts for the dashboard are in Streamlit's app menu (⋮ > Analytics); the keep-alive bot may be counted as a viewer.
 - **Comment replies:** Christian Spana (an AI founder, not a connection) asked how we checked the lead time wasn't inflated by hindsight in the feature selection. Victor replied: split by time (trained 2001–2015, tested once on 2016–2024), features chosen beforehand, lead time counted from each report's publish date, and the one leak left: the FDIC API gives only the amended (corrected) filings. Claude drafted thank-you replies to Onika, Edaijah, Isabelle, Penuel, Timothy and Steve and posted them on LinkedIn at Victor's request. Every comment now has a reply.
 - **Cost:** $0. Balance about $7.04.
 
