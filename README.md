@@ -4,7 +4,7 @@
 
 **Research tool, not financial advice.**
 
-**Try it live: [canarybank.streamlit.app](https://canarybank.streamlit.app)**
+**Try it live: [canarybank.streamlit.app](https://canarybank.streamlit.app)** · **[Watch the full demo](https://www.linkedin.com/feed/update/urn:li:activity:7533171766681120768/)** (2 min, narrated, on LinkedIn)
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" width="720" alt="Canary demo: searching for Silicon Valley Bank, changing the watchlist size, SVB's risk line on the 2023 page staying below the watchlist line while its bond losses rise to nearly all of its equity, the Ask Canary chat explaining why SVB wasn't flagged, and the end card with the site address">
@@ -67,7 +67,7 @@ The training data shows how unusual that was. SVB's held-to-maturity bond loss w
 3. **Train and test the model (done).** Turn each report into about 30 health measures (capital, bad loans, profits, funding, bond losses), train the model on 2001-2014, and test it once on 2016-2024. The results are above.
 4. **Replay the 2023 failures (done).** Work out why SVB, Signature and First Republic were missed, and test whether a simple, explainable check (bond losses combined with uninsured deposits) would have flagged them, and at what cost in false alarms. It is reported separately from the clean test, because it was designed after seeing the 2023 failures. The results are above.
 5. **Add AI analyst agents and sections (5a-5e done).** Phase 5 is **three AI agents (trend, peer and risk analyst) plus one code-only check (concentration)**. Each memo is written by the three agents in turn and each is checked by code, which rejects any number it cannot trace to the bank's facts (details under "How a memo is written" below). The risk analyst, an AI agent (Claude), writes a short memo for a bank citing the exact quarter and numbers it relies on. 100 notes are written (61, plus 39 added on 2026-11-20 for the dashboard). The memo has since grown sections: 5b and 5c are AI-written sections (written by the trend and peer agents, checked by the same code checker), and 5d is a code-written section. The trend section (5b) is built and in all of them: every new memo shows which of the bank's ratios left their own prior range, descriptive only, with no measured result. The peer section (5c) is built: each new memo compares the bank with banks the FDIC puts in the same specialty group and size tier, descriptive only, with no measured result. The concentration section (5d) is built: each new memo checks whether the bank crossed the two 2006 regulator lines for commercial real estate lending (supervisory screens, not predictions, with no measured result). It is written by code, not by an AI agent, and adds no Claude API cost. The 61 committed notes were re-written by the three-agent pipeline on 2026-11-19 (see the showcase line below).
-6. **Build a dashboard (live).** An interactive web page to look up any bank's risk over time, at [canarybank.streamlit.app](https://canarybank.streamlit.app) (see "Dashboard" below). A 30-second demo is at the top of this page; a 2-minute narrated video is done and will be linked here once it is posted.
+6. **Build a dashboard (live).** An interactive web page to look up any bank's risk over time, at [canarybank.streamlit.app](https://canarybank.streamlit.app) (see "Dashboard" below). A 30-second demo is at the top of this page; [watch the 2-minute narrated video](https://www.linkedin.com/feed/update/urn:li:activity:7533171766681120768/) on LinkedIn.
 
 ## Built with
 Python and pandas for the data pipeline; AWS (S3, Athena, Glue) as the data warehouse; dbt for tested data models; XGBoost for the model. Claude (via the Claude API) as the AI risk analyst that writes cited risk memos per bank; a Streamlit dashboard to explore the results. All data is public, from the FDIC.
@@ -278,7 +278,7 @@ Run it locally with `streamlit run dashboard/app.py` after `pip install -e ".[da
 3. **(done) Features and model.** 31 CAMELS-style ratios per bank per quarter, an XGBoost model trained on report dates 2001-2014 and tested once on 2016-2024 (time-based only). Results are above.
 4. **(done) SVB / Signature / First Republic replay; error analysis.** The training-era failure mix, a what-if test of the model, a post-hoc run-risk check and a corrected baseline. See the post-hoc section above and [analysis/phase4-replay.md](analysis/phase4-replay.md).
 5. **(5a-5e done)** Three AI agents (trend, peer, risk analyst) and a code-written real-estate concentration section write cited risk memos per bank (see above). 100 notes are written.
-6. **(dashboard live)** Streamlit dashboard at [canarybank.streamlit.app](https://canarybank.streamlit.app), with the Ask Canary chat live. Demo: GIF at the top of this page; narrated video to be linked once posted.
+6. **(dashboard live)** Streamlit dashboard at [canarybank.streamlit.app](https://canarybank.streamlit.app), with the Ask Canary chat live. Demo: GIF at the top of this page; [narrated video](https://www.linkedin.com/feed/update/urn:li:activity:7533171766681120768/) on LinkedIn.
 
 ## Reference
 - [RESULTS.md](RESULTS.md): full case-study tables with the signals behind each score, and the full analysis of the misses.

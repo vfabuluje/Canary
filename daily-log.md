@@ -1,5 +1,17 @@
 # Daily Log
 
+## 2026-11-30 — Demo posted on LinkedIn
+**Done**
+- Victor posted the demo on LinkedIn: https://www.linkedin.com/feed/update/urn:li:activity:7533171766681120768/ (video `canary-demo-subtitled.mp4`, thumbnail v2, text from `linkedin-post.md`).
+- README links the narrated video in three places: under "Try it live" at the top, roadmap step 6, and the status list (branch `readme-demo-video`).
+- Committed both thumbnails and their scripts (`docs/demo/thumbnail*.png`, `docs/demo/build/thumbnail*.py`).
+- Keep-alive: all runs green since PR #36. GitHub fires the hourly schedule only every 6.5-10 h, still under Streamlit's ~12 h sleep timer.
+- **Cost:** $0. Balance about $7.04.
+
+**Next**
+- Victor merges the README PR.
+- Keep an eye on keep-alive for red `ASLEEP` runs.
+
 ## 2026-11-28 — Demo captions, LinkedIn post, README GIF, thumbnail, hourly keep-alive
 **Done**
 - Victor didn't like the burned-in captions (full line in a dark pill). Mocked up four overlay styles and a caption strip on a real frame, then rendered two full videos with word-by-word captions (2-3 words at a time, spoken word in Canary yellow, Helvetica Neue Bold): one over the video, one in a navy strip under it.
