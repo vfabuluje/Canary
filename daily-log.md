@@ -1,5 +1,36 @@
 # Daily Log
 
+## 2026-12-31 — Housekeeping, game backup, new FDIC quarter spotted
+**Done**
+- Keep-alive: the last six runs (Dec 29-31) are green.
+- Game specs and plans moved out of this public repo into the games' own repos. The 2D game is backed up to a private GitHub repo.
+- Playtested Chapters 2-5 of the 2D game with a script and fixed what it found (on a branch in that repo).
+- Checked the FDIC API: **Q3 2026 is out** (4,284 banks; Q2 2026 has 4,314). The dashboard still ends at 2026-06-30.
+- **Cost:** $0 Claude API. Balance about $7.04.
+
+**Next**
+- Decide whether to refresh to Q3 2026: [[runbooks/warehouse-refresh]], then rescore and export. `dbt build` replaces the mart tables, so it needs Victor's yes.
+
+**Open questions**
+- None new.
+
+## 2026-12-02 to 2026-12-07 — Side project: the game restarted in 2D
+**Done**
+- Victor dropped the 3D version for a 2D pixel-art story game, "Canary: Insider" (Phaser, separate repo). All five chapters (2005-2023) are built on Canary's real bank data; bank names are made up, and outcomes follow the real record. Dialogue is still a draft.
+- **Cost:** $0 Claude API.
+
+## 2026-12-01 — Side project: Canary game, milestone 1 built
+**Done**
+- Brainstormed a game version of Canary with Victor: a GTA-style open world where you play **Jake**, a bank insider (teller in 2005 → risk officer), and canaries sit on the roofs of banks Canary flags. "Mini America" with bird-named parody cities: Featherton (Atlanta), Pelican Key (Miami), Ravenport (Chicago), Gull Harbor (New York), Finch Valley (SF, the SVB finale). Pixel and smooth looks. three.js in the browser (chosen over Godot so it plays from a link). No guns; bank outcomes fixed to the real record; made-up car badges.
+- Design and milestone 1 plan: in the `canary-game` repo under `docs/superpowers/` (moved there 2026-12-31).
+- New repo `~/code/canary-game` (local only, branch `m1-core-slice`): data prep from Canary (28 banks; SVB's 2022Q4 percentile matches the dashboard exactly, 26.82), Featherton + Pelican Key + highway, banks that open/fail by quarter, roof canaries, bank interiors with the books, driving with four car tiers and traffic, Jake on foot, taking cars, the garage, HUD/minimap/America map, mission "First Day". 70 TS tests + 9 Python tests.
+- **Cost:** $0 Claude API. Balance about $7.04.
+
+**Next**
+- Victor plays it (`cd ~/code/canary-game && npm run dev`) and reviews the draft "First Day" dialogue.
+- Decide whether to push `canary-game` to GitHub.
+- Milestone 2: Ravenport, saving, career ladder, heat and chases, Act 1–2 missions.
+
 ## 2026-11-30 — Demo posted on LinkedIn
 **Done**
 - Victor posted the demo on LinkedIn: https://www.linkedin.com/feed/update/urn:li:activity:7533171766681120768/ (video `canary-demo-subtitled.mp4`, thumbnail v2, text from `linkedin-post.md`).
