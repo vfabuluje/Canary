@@ -160,7 +160,7 @@ HEADLINES: dict[str, str] = {
     "caught": "Canary flagged {name} before it failed.",
     "missed": "{name} failed, and Canary did not flag it in time.",
     "false_alarm": "Canary flagged {name}, but no failure is on record: a false alarm.",
-    "open_watchlist": "{name} is on Canary's watchlist in the latest quarter. The score ranks banks; it does "
+    "open_watchlist": "{name} was on Canary's watchlist when this report was written. The score ranks banks; it does "
                       "not say a bank will fail.",
     "quiet": "Canary did not flag {name}, and no failure is on record.",
 }
@@ -484,6 +484,7 @@ BANK_CONCENTRATION_NONE = "No commercial real estate check is available for this
 BANK_UNSCORED = ("Canary only scores banks from 2016 on; this bank stopped reporting in {year}, before that. "
                  "Earlier years were used to train the model, so scoring them would not be a fair test.")
 BANK_FULL_REPORT = "Read the full report"
+BANK_SINCE_REPORT = "Newer numbers have come in since the report below was written."
 BANK_FAILED = "Failed {date}"
 
 # Ask Canary's shared lines (ask.py re-exports them). The chat copy is CHAT_* below. "Resting" is only for a

@@ -1,5 +1,6 @@
 import json
 import re
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -16,7 +17,15 @@ TRACES = Path("data/analyst/traces")
 NOTES = Path("banks")
 FEATURES = Path("data/features/fct_bank_features.parquet")
 FAILURES = Path("data/raw/failures/failures.parquet")
+PUBLISHED = Path("dashboard/data/reports")
 SVB_TRACE = TRACES / "24735_2022-12-31.json"
+
+
+def _published_facts(cert):
+    """The facts a report was checked against when it was written (the FDIC revises filings later)."""
+    facts = json.loads((PUBLISHED / f"{cert}.json").read_text())["facts"]
+    return {f["id"]: Fact(**{**f, "quarter": date.fromisoformat(f["quarter"]) if f["quarter"] else None})
+            for f in facts}
 
 
 def _call(agent, attempt, memo=None):
@@ -228,10 +237,9 @@ def test_pick_sentences_skips_rank_only(svb_sheet):
 
 
 @pytest.mark.data
-def test_numbers_match_cited_facts(ctx):
+def test_numbers_match_cited_facts():
     """For every showcase trace, every highlighted number in a picked sentence is one of the forms
     of a fact that sentence cites."""
-    from canary.analyst.facts import build_fact_sheet
     from canary.dashboard.cards import CARD_SECTIONS
 
     def norm(s):
@@ -240,8 +248,7 @@ def test_numbers_match_cited_facts(ctx):
     checked = 0
     for path in sorted(TRACES.glob("*.json")):
         trace = json.loads(path.read_text())
-        sheet = build_fact_sheet(ctx, trace["cert"], date.fromisoformat(trace["as_of"]))
-        facts = {f.id: f for f in sheet.facts}
+        facts = _published_facts(trace["cert"])
         for agent, key in CARD_SECTIONS:
             if not any(c["agent"] == agent for c in trace["calls"]):
                 continue
@@ -257,11 +264,10 @@ def test_numbers_match_cited_facts(ctx):
 
 
 @pytest.mark.data
-def test_picked_sentences_are_findings(ctx):
+def test_picked_sentences_are_findings():
     """Across all showcase traces: no picked sentence cites only trend method facts (ratio counts, windows),
     points at the note's table, or is an uncited log-odds definition; every trend card has a sentence
     citing one of the ratio values, ranges or contributions."""
-    from canary.analyst.facts import build_fact_sheet
     from canary.dashboard.cards import CARD_SECTIONS
 
     method = {"trend_count_checked", "trend_count_outside", "trend_count_shown", "trend_window_pit",
@@ -269,8 +275,7 @@ def test_picked_sentences_are_findings(ctx):
     ratio = {"trend_value", "trend_lo", "trend_hi", "trend_contribution"}
     for path in sorted(TRACES.glob("*.json")):
         trace = json.loads(path.read_text())
-        sheet = build_fact_sheet(ctx, trace["cert"], date.fromisoformat(trace["as_of"]))
-        facts = {f.id: f for f in sheet.facts}
+        facts = _published_facts(trace["cert"])
         for agent, key in CARD_SECTIONS:
             if not any(c["agent"] == agent for c in trace["calls"]):
                 continue
@@ -324,11 +329,33 @@ def test_build_report_rejects_fact_drift(ctx):
         build_report(ctx, 24735, date(2022, 12, 31), trace, _note_text(24735))
 
 
+@pytest.mark.data
+def test_kept_report_updates_only_what_happened_since(ctx):
+    from canary.dashboard.reports import keep_published
+
+    old = json.loads((PUBLISHED / "33802.json").read_text())  # Tioga-Franklin: watchlist, failed 2026-08-21
+    old.update(outcome="open_watchlist", failure_date=None, headline="old")
+    new = keep_published(ctx, old)
+    assert (new["outcome"], new["failure_date"]) == ("caught", "2026-08-21")
+    assert new["headline"] == headline("caught", old["name"])
+    same = set(old) - {"outcome", "failure_date", "headline"}
+    assert {k: new[k] for k in same} == {k: old[k] for k in same}
+
+
+@pytest.mark.data
+def test_drifted_report_without_a_published_copy_still_fails(ctx, tmp_path):
+    from canary.dashboard.reports import write_reports
+
+    with pytest.raises(ValueError, match="no longer checks|missing from the rebuilt"):
+        write_reports(ctx, NOTES, TRACES, tmp_path)
+
+
 @pytest.fixture(scope="module")
 def written(ctx, tmp_path_factory):
     from canary.dashboard.reports import write_reports
 
     out = tmp_path_factory.mktemp("dash")
+    shutil.copytree(PUBLISHED, out / "reports")  # reports on since-revised filings are kept, not rebuilt
     certs = write_reports(ctx, NOTES, TRACES, out)
     return out, certs
 

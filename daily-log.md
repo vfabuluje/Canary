@@ -5,14 +5,18 @@
 - Keep-alive: the last six runs (Dec 29-31) are green.
 - Game specs and plans moved out of this public repo into the games' own repos. The 2D game is backed up to a private GitHub repo.
 - Playtested Chapters 2-5 of the 2D game with a script and fixed what it found (on a branch in that repo).
-- Checked the FDIC API: **Q3 2026 is out** (4,284 banks; Q2 2026 has 4,314). The dashboard still ends at 2026-06-30.
+- **Q3 2026 is in:** 4,284 banks, warehouse 714,976 rows, 103 quarters, dbt 29 pass / 5 known warnings / 0 errors. Model file unchanged. 58 of 87 watchlist banks stayed, 28 joined.
+- **Three more failures,** all flagged: Tioga-Franklin (rank 1) and Nano Banc (rank 3) 4 quarters ahead; United Fidelity only in its last report. See RESULTS.md.
+- 67 of the 100 written reports no longer matched revised FDIC data, so the export now keeps published reports as they were.
+- **Canary updates itself every quarter** from now on: [[decisions/0026-quarterly-refresh]].
+- `canary.upload` no longer refuses to run because of the local-only raw folders.
 - **Cost:** $0 Claude API. Balance about $7.04.
 
 **Next**
-- Decide whether to refresh to Q3 2026: [[runbooks/warehouse-refresh]], then rescore and export. `dbt build` replaces the mart tables, so it needs Victor's yes.
+- Q4 2026 should appear around late February 2027; check `logs/refresh.log` after it.
 
 **Open questions**
-- None new.
+- Pay to rewrite the 100 reports for a newer quarter? Not needed; ask for a dry-run cost first.
 
 ## 2026-12-02 to 2026-12-07 — Side project: the game restarted in 2D
 **Done**

@@ -8,7 +8,7 @@ The banks that actually failed (not assisted) since 2001, with their failure dat
 | Primary key | `cert`; tested `unique` and `not_null`, so a duplicate fails loudly instead of being picked silently |
 | Source | [[stg_fdic__failures]], filtered to `is_failure`, `failure_year >= 2001` and `cert` not null |
 | Where it lives | Athena table `canary_marts.dim_failed_banks` |
-| Rows | 574 |
+| Rows | 577 |
 
 Model code: `warehouse/models/marts/dim_failed_banks.sql`.
 

@@ -19,8 +19,8 @@ cd warehouse
 set -a; source ../.env; set +a
 ../.venv/bin/dbt build --no-partial-parse --profiles-dir . --select fct_bank_features
 ```
-- Does: builds `fct_bank_features` (710,691 rows, 31 features) and runs its tests.
-- **Expected result:** the unique and not-null tests and the three singular tests pass. Four range tests warn (`uninsured_to_deposits` 144 rows, `brokered_to_deposits` 28, `cre_loans_to_loans` 5, `construction_loans_to_loans` 6, about 183 of 710,691 rows). These are known and kept as-is; see [[data-dictionary/fct_bank_features]].
+- Does: builds `fct_bank_features` (714,976 rows, 31 features) and runs its tests.
+- **Expected result:** the unique and not-null tests and the three singular tests pass. Four range tests warn (`uninsured_to_deposits` 146 rows, `brokered_to_deposits` 28, `cre_loans_to_loans` 5, `construction_loans_to_loans` 6, about 183 of 714,976 rows). These are known and kept as-is; see [[data-dictionary/fct_bank_features]].
 - If a test ERRORs: read the test name. A row-count mismatch against `fct_bank_quarters` means the upstream tables are stale; do the [[runbooks/warehouse-refresh]] first. Do not loosen a test to make it pass.
 
 ### 2. Export the features to a local file
@@ -28,7 +28,7 @@ set -a; source ../.env; set +a
 .venv/bin/python -m canary.export_features
 ```
 - Does: runs an Athena `UNLOAD` and downloads the Parquet parts into one file, `data/features/fct_bank_features.parquet` (about 168 MB; git-ignored). See [[decisions/0012-feature-export-via-unload]].
-- If it fails: an access error means the `canary` profile is wrong; a missing-bucket error means `CANARY_BUCKET` is not set. Safe to repeat. If the row count is not 710,691, the table was not rebuilt; go back to step 1.
+- If it fails: an access error means the `canary` profile is wrong; a missing-bucket error means `CANARY_BUCKET` is not set. Safe to repeat. If the row count is not 714,976, the table was not rebuilt; go back to step 1.
 
 ### 3. Train
 ```

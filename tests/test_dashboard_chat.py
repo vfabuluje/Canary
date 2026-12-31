@@ -16,9 +16,14 @@ from canary.dashboard.chat import (MAX_LOOKUPS_PER_TURN, MAX_REPORTS_PER_QUESTIO
                                    build_messages, lookup_label)
 from canary.dashboard.chat_facts import TOOL_SPECS, FactLedger
 from tests.analyst_fakes import api_status_error
-from tests.dashboard_fixtures import REAL_DATA
+from tests.dashboard_fixtures import REAL_DATA, write_q2_2026_texas
 
 SVB = 24735
+
+
+@pytest.fixture
+def q2_texas(tmp_path, monkeypatch):
+    monkeypatch.setenv("CANARY_DASHBOARD_DATA", str(write_q2_2026_texas(tmp_path)))
 
 
 @pytest.fixture
@@ -572,7 +577,7 @@ def test_smoke_q1_svb_miss_answer_passes(real_data):
     assert (r.ok, r.outcome, r.calls) == (True, "answered", 2), r
 
 
-def test_smoke_q3_texas_watchlist_answer_passes(real_data):
+def test_smoke_q3_texas_watchlist_answer_passes(q2_texas):
     conv = Conversation([], FactLedger())
     tp = 11178
     client = Script([tool_use("watchlist", {"quarter": None, "state": "TX"}), _cited_submit(
@@ -663,7 +668,7 @@ def test_scale_explanations_pass(real_data, text, which):
     assert _ok(led, text, [_svb_case(led, label)]) == []
 
 
-def test_q3_rank_with_its_scale_passes(real_data):
+def test_q3_rank_with_its_scale_passes(q2_texas):
     from canary.dashboard.chat_facts import watchlist
     led = FactLedger(); out = watchlist(led, state="TX")
     ids = [out["rows"][0]["fact_ids"][2], _by_label(led, "Banks ranked that quarter")]
@@ -671,7 +676,7 @@ def test_q3_rank_with_its_scale_passes(real_data):
                ids) == []
 
 
-def test_a_wrong_number_left_after_the_scale_still_fails(real_data):
+def test_a_wrong_number_left_after_the_scale_still_fails(q2_texas):
     from canary.dashboard.chat_facts import bank_profile, watchlist
     led = FactLedger(); out = watchlist(led, state="TX")
     r = out["rows"][0]

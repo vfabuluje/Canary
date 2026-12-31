@@ -24,7 +24,7 @@ The first six below (S3, Athena, Glue, IAM, dbt, XGBoost) are running today. The
 
 **What it does in Canary now.**
 - There is one bucket, `canary-warehouse-<random letters>`, with three areas:
-  - **`raw/fdic/`** holds the 103 files copied from `data/raw/`: one Parquet file per quarter for 102 quarters, plus the failed-bank list.
+  - **`raw/fdic/`** holds the 104 files copied from `data/raw/`: one Parquet file per quarter for 103 quarters, plus the failed-bank list.
   - **`dbt/`** holds the final tables dbt builds.
   - **`athena-results/`** holds query output, deleted automatically after 7 days.
 - `python -m canary.upload` copies new or changed files up and skips files that are already there unchanged. It never deletes anything.
@@ -38,9 +38,9 @@ The first six below (S3, Athena, Glue, IAM, dbt, XGBoost) are running today. The
 **Why it's here.** It turns the S3 files into tables I can query with ordinary SQL, which is the core skill in data engineering and analytics roles. It costs nothing when idle, which keeps the project under $5 a month. A traditional database would need a server running all the time.
 
 **What it does in Canary now.**
-- `python -m canary.athena_ddl` creates two raw tables over the S3 files: `canary_raw.fdic_financials` (710,691 bank-quarters) and `canary_raw.fdic_failures` (4,117 rows).
+- `python -m canary.athena_ddl` creates two raw tables over the S3 files: `canary_raw.fdic_financials` (714,976 bank-quarters) and `canary_raw.fdic_failures` (4,120 rows).
 - The table definitions are SQL files written by hand in `warehouse/ddl/`, so every column and type is visible and tested. See [decision 0006](../decisions/0006-athena-handwritten-ddl-and-dbt.md).
-- The financials table has the full list of quarters written into it. Athena's automatic quarter detection was tested and found only 1 of the 102 quarters, so the list is explicit instead.
+- The financials table has the full list of quarters written into it. Athena's automatic quarter detection was tested and found only 1 of the then 102 quarters, so the list is explicit instead.
 - Queries run in a workgroup called `canary` that blocks any single query from reading more than 1 GB. That caps the cost of a mistaken query at about half a cent.
 
 ## AWS Glue (Data Catalog)
@@ -81,8 +81,8 @@ The first six below (S3, Athena, Glue, IAM, dbt, XGBoost) are running today. The
 **What it does in Canary now.** The project lives in `warehouse/`.
 - **Staging views** (`stg_fdic__financials`, `stg_fdic__failures`) rename columns to plain English and turn date text into real dates. They change nothing else: the same rows, units and zeros as the raw data.
 - **Mart tables:**
-  - **`dim_failed_banks`:** the 574 banks that failed since 2001.
-  - **`fct_bank_quarters`:** one row per bank per quarter, 710,691 rows, with `quarters_until_failure`, the label Phase 3 learns to predict.
+  - **`dim_failed_banks`:** the 577 banks that failed since 2001.
+  - **`fct_bank_quarters`:** one row per bank per quarter, 714,976 rows, with `quarters_until_failure`, the label Phase 3 learns to predict.
 - **29 data tests** (24 pass, 5 known warnings, 0 errors) check, for example:
   - no quarter is missing from 2001 to 2026
   - each bank appears once per quarter

@@ -9,10 +9,15 @@ from canary.dashboard import data
 from canary.dashboard.chat_facts import (
     TOOL_SPECS, FactLedger, bank_profile, bank_report, canary_facts, failures, find_bank, run_tool, watchlist,
 )
-from tests.dashboard_fixtures import REAL_DATA, write_fixture_data
+from tests.dashboard_fixtures import REAL_DATA, write_fixture_data, write_q2_2026_texas
 
 UNSCORED = 9      # Union Trust Co, stopped reporting 2007
 NO_REPORT = 35    # scored, no written report
+
+
+@pytest.fixture
+def q2_texas(tmp_path, monkeypatch):
+    monkeypatch.setenv("CANARY_DASHBOARD_DATA", str(write_q2_2026_texas(tmp_path)))
 
 
 @pytest.fixture
@@ -210,7 +215,7 @@ def test_percentile_scale_anchor_passes(real_data):
                             "the highest risk.", _latest_ids(led)) == []
 
 
-def test_rank_scale_anchor_passes_after_watchlist(real_data):
+def test_rank_scale_anchor_passes_after_watchlist(q2_texas):
     """Cause 1: the scale anchor "1 = highest score" may be repeated beside the rank."""
     led = FactLedger(); out = watchlist(led, state="TX")
     r = out["rows"][0]
@@ -226,7 +231,7 @@ def test_report_percentile_scale_anchor_passes(real_data):
     assert _chat_check(led, f"Its percentile was {pct.display}, where 100 means the highest risk.", [pct.id]) == []
 
 
-def test_label_digits_never_pass_as_a_banks_rank_or_percentile(real_data):
+def test_label_digits_never_pass_as_a_banks_rank_or_percentile(q2_texas):
     """Fix round 1 (review probes): a label's scale anchor or window size is not a figure about the bank."""
     led = FactLedger(); out = watchlist(led, state="TX")
     r = out["rows"][0]
