@@ -1,1 +1,7 @@
-{}
+{
+  "cssTheme": "",
+  "enabledCssSnippets": [
+    "canary-pixel"
+  ],
+  "showRibbon": true
+}
