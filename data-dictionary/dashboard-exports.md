@@ -11,7 +11,7 @@ The files `python -m canary.dashboard export --out dashboard/data` writes. They 
 
 ## `banks.parquet`
 
-One row per bank (11,243 rows).
+One row per bank (11,249 rows).
 
 | Column | Meaning |
 |---|---|

@@ -5,7 +5,7 @@ import boto3
 import pytest
 from moto import mock_aws
 
-from canary.upload import main, plan_keys, sync
+from canary.upload import check_root, main, plan_keys, sync
 
 BUCKET = "canary-test-bucket"
 
@@ -120,6 +120,15 @@ def test_wrong_root_fails(raw_root, caplog):
     root = raw_root / "financials"
     assert main(["--root", str(root)], env={"CANARY_BUCKET": BUCKET}, s3_client=object()) == 1
     assert "financials/" in caplog.text
+
+
+def test_local_only_folders_are_allowed_but_not_uploaded(raw_root):
+    before = plan_keys(raw_root)
+    extra = raw_root / "specialty" / "repdte=20260930"
+    extra.mkdir(parents=True)
+    (extra / "part.parquet").write_bytes(b"x")
+    assert check_root(raw_root) is None
+    assert plan_keys(raw_root) == before
 
 
 def test_missing_root_fails(tmp_path):

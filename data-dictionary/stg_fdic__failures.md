@@ -8,7 +8,7 @@ Every bank failure and assistance event in the FDIC's records since 1934, with r
 | Primary key | None guaranteed (`cert` is null for old rows; `resolution_number` is not unique per row) |
 | Source | `canary_raw.fdic_failures` (raw dictionary: [[fdic_failures]]) |
 | Where it lives | Athena view `canary_staging.stg_fdic__failures` |
-| Rows | 4,117 (3,524 FAILURE, 593 ASSISTANCE; 574 FAILURE since 2001) |
+| Rows | 4,120 (3,527 FAILURE, 593 ASSISTANCE; 577 FAILURE since 2001) |
 
 Model code: `warehouse/models/staging/stg_fdic__failures.sql`. Design: [[specs/2026-11-09-phase2-warehouse-design]].
 

@@ -13,6 +13,7 @@ import pandas as pd
 from canary.analyst.checker import _norm, check_memo
 from canary.analyst.concentration import CONCENTRATION_KEY, render_concentration
 from canary.analyst.facts import Fact, FactSheet, build_fact_sheet
+from canary.analyst.outcome import classify
 from canary.analyst.pipeline import AGENTS, agent_sections, agent_sheet
 from canary.dashboard.cards import headline, last_memo, memo_section, pick_sentences, rule_sentences, slim_trace
 from canary.dashboard.copy import FLAGSHIP_CARDS
@@ -153,22 +154,47 @@ def build_report(ctx, cert: int, as_of: date, trace: dict, note_md: str) -> dict
     }
 
 
+def keep_published(ctx, published: dict) -> dict:
+    """An already published report whose memo no longer checks because the FDIC revised its filings since.
+    The memo, its numbers and its facts stay exactly as they were checked; only what happened to the bank
+    afterwards is brought up to date (decision 0026)."""
+    cert, as_of = published["cert"], date.fromisoformat(published["as_of"])
+    now = classify(ctx, cert, as_of)
+    out = dict(published)
+    if now.failure_date is not None:
+        out["outcome"], out["failure_date"] = now.kind, _iso(now.failure_date)
+    if cert not in FLAGSHIP_CARDS:
+        out["headline"] = headline(out["outcome"], out["name"])
+    return out
+
+
 def write_reports(ctx, notes_dir: Path, trace_dir: Path, out: Path) -> list[int]:
     """Write reports/<cert>.json for every note with a passing trace (the same set as banks.has_report);
-    old report files are removed first. Returns the certs written, sorted."""
+    old report files are removed first. A report already in `out` for the same quarter is kept
+    (keep_published) when revised FDIC data makes its memo fail the check. Returns the certs written, sorted."""
     certs = showcase_certs(notes_dir, trace_dir)
     rdir = Path(out) / "reports"
     rdir.mkdir(parents=True, exist_ok=True)
+    published = {}
     for old in rdir.glob("*.json"):
+        published[int(old.stem)] = json.loads(old.read_text(encoding="utf-8"))
         old.unlink()
-    written = []
+    written, kept = [], 0
     for note in sorted(Path(notes_dir).glob("*.md")):
         text = note.read_text(encoding="utf-8")
         key = note_key(text)
         if key is None or int(key[0]) not in certs:
             continue
         trace = json.loads((Path(trace_dir) / f"{key[0]}_{key[1]}.json").read_text(encoding="utf-8"))
-        report = build_report(ctx, int(key[0]), date.fromisoformat(key[1]), trace, text)
+        try:
+            report = build_report(ctx, int(key[0]), date.fromisoformat(key[1]), trace, text)
+        except ValueError:
+            before = published.get(int(key[0]))
+            if before is None or before["as_of"] != key[1] or before["note_md"] != _note_body(text):
+                raise
+            report, kept = keep_published(ctx, before), kept + 1
         (rdir / f"{int(key[0])}.json").write_text(json.dumps(report, default=_json_default), encoding="utf-8")
         written.append(int(key[0]))
+    if kept:
+        print(f"{kept} written reports kept as published (the FDIC has revised their filings since)")
     return sorted(written)

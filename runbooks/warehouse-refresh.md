@@ -2,11 +2,20 @@
 
 How to bring the warehouse up to date: pull new FDIC data, copy it to S3, refresh the Athena raw tables, rebuild the dbt models and run the tests. Design: [[specs/2026-11-09-phase2-warehouse-design]]. One-time AWS setup is in [[runbooks/aws-setup]]; the Phase 1 pull is in [[runbooks/fdic-ingestion]].
 
+## It runs by itself
+`infra/quarterly_refresh.sh` does every step below, then scores, exports, checks, tests and publishes the dashboard ([[decisions/0026-quarterly-refresh]]). launchd runs it on the owner's Mac every Monday at 10:00, or at the next wake if the Mac was asleep. Most weeks it finds no new quarter and stops.
+- **Install or replace:** `infra/install_quarterly_refresh.sh` (the remove command is at the top of that file).
+- **Run it now:** `launchctl kickstart gui/$(id -u)/com.canary.quarterly-refresh`, then read `logs/refresh.log`.
+- **If it stops:** a Mac notification and the log name the step. The live site is unchanged and it tries again the next Monday. It needs the repo on a clean, pushed `main`; "checking the repo" or "syncing with GitHub" means there is unfinished work in the folder.
+- **After a new quarter:** update the row counts in the README, `reference/STACK.md` and the data dictionary, and add any new failures to RESULTS.md. The job does not edit prose.
+
+The manual steps are below for when something needs a person.
+
 ## Before you start
 - Work from the repo root with the virtual environment (`.venv`) and a filled-in `.env` (`CANARY_BUCKET`, `AWS_PROFILE=canary`).
 - AWS commands use the limited `canary` profile only.
 - **Confirm-before-delete rule:** never delete anything in AWS (S3 files, tables, databases, keys) without the project owner's explicit yes first. Nothing in this runbook deletes.
-- **`dbt build` and `dbt run` replace the mart tables.** They rewrite the files under `dbt/` in S3, and that counts as a delete-and-replace, so they also need the project owner's yes first. `dbt test` only reads and needs no approval.
+- **`dbt build` and `dbt run` replace the mart tables.** They rewrite the files under `dbt/` in S3, and that counts as a delete-and-replace, so they also need the project owner's yes first. The owner gave a standing yes for the quarterly job on 2026-12-31. `dbt test` only reads and needs no approval.
 
 ## Steps (run in order)
 

@@ -10,7 +10,7 @@ from canary.dashboard import charts, data, icons, theme
 from canary.dashboard.copy import (BANK_AFTER_TEST, BANK_CONCENTRATION_NONE, BANK_CONCENTRATION_REASON,
                                    BANK_CONCENTRATION_TITLE, BANK_FAILED, BANK_FLAGGED, BANK_FULL_REPORT,
                                    BANK_HISTORY_TITLE, BANK_LATEST, BANK_NO_REPORT, BANK_NO_REPORT_NOTE,
-                                   BANK_UNSCORED)
+                                   BANK_SINCE_REPORT, BANK_UNSCORED)
 from canary.dashboard.replay import render_replay
 
 Kind = Literal["report", "scored", "unscored"]
@@ -38,9 +38,19 @@ def _header(bank: pd.Series, title: str | None = None) -> None:
         theme.html_block(f'<h3>{html.escape(title)}</h3>')
 
 
+def _latest_line(bank: pd.Series) -> str:
+    return BANK_LATEST.format(quarter=charts.quarter_label(str(bank["latest_report_date"].date())),
+                              rank=int(bank["latest_rank"]), n=int(bank["latest_n"]),
+                              rating=float(bank["latest_percentile"]), scale=100)
+
+
 def _render_report(bank: pd.Series) -> None:
     report = data.report(int(bank["cert"]))
     if report:
+        if pd.notna(bank["latest_rank"]) and bank["latest_report_date"] > pd.Timestamp(report["as_of"]):
+            flagged = f" {BANK_FLAGGED}" if bank["latest_flagged"] == True else ""  # noqa: E712 (nullable bool)
+            with st.container(key="box-bank-since"):
+                st.markdown(f"{BANK_SINCE_REPORT} {_latest_line(bank)}{flagged}")
         with st.container(key="replay-slot"):
             render_replay(report, theme.current_theme())
         with st.expander(BANK_FULL_REPORT):
@@ -48,11 +58,9 @@ def _render_report(bank: pd.Series) -> None:
 
 
 def _render_scored(bank: pd.Series) -> None:
-    quarter = charts.quarter_label(str(bank["latest_report_date"].date()))
     with st.container(key="box-bank-latest"):
         theme.html_block(f'<h2 class="pix">{html.escape(BANK_NO_REPORT)}</h2><p class="note">{html.escape(BANK_NO_REPORT_NOTE)}</p>')
-        st.markdown(BANK_LATEST.format(quarter=quarter, rank=int(bank["latest_rank"]), n=int(bank["latest_n"]),
-                                       rating=float(bank["latest_percentile"]), scale=100))
+        st.markdown(_latest_line(bank))
         if bool(bank["after_test_period"]):
             st.markdown(f"*{BANK_AFTER_TEST}*")
         if bank["latest_flagged"] is True or bank["latest_flagged"] == True:  # noqa: E712 (nullable bool)

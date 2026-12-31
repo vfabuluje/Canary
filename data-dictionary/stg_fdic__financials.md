@@ -8,7 +8,7 @@ Quarterly financial snapshot of every FDIC-insured bank, with readable column na
 | Primary key | (`cert`, `report_date`); tested with `unique_combination_of_columns` |
 | Source | `canary_raw.fdic_financials` (raw dictionary: [[fdic_financials]]) |
 | Where it lives | Athena view `canary_staging.stg_fdic__financials` |
-| Rows | 710,691 over 102 quarters (2001-03-31 to 2026-06-30). Equals the raw row count; a test checks nothing is dropped |
+| Rows | 714,976 over 103 quarters (2001-03-31 to 2026-09-30). Equals the raw row count; a test checks nothing is dropped |
 
 Model code: `warehouse/models/staging/stg_fdic__financials.sql`. Design: [[specs/2026-11-09-phase2-warehouse-design]].
 

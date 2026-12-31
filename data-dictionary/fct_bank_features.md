@@ -8,7 +8,7 @@ The model-ready table Phase 3 trains on: 31 CAMELS-style ratios per bank per qua
 | Primary key | (`cert`, `report_date`); tested with `unique_combination_of_columns` |
 | Source | [[fct_bank_quarters]] (self-joined to itself for the 4-quarter growth features) |
 | Where it lives | Athena table `canary_marts.fct_bank_features` |
-| Rows | Same as [[fct_bank_quarters]] (710,691); a singular test checks the counts match |
+| Rows | Same as [[fct_bank_quarters]] (714,976); a singular test checks the counts match |
 
 Model code: `warehouse/models/marts/fct_bank_features.sql`. Reasons for each choice: [[decisions/0009-features-and-zero-handling]].
 
@@ -61,7 +61,7 @@ Model code: `warehouse/models/marts/fct_bank_features.sql`. Reasons for each cho
 
 ## Known data quirks
 
-- **Range warnings (kept as-is).** Four dbt range tests warn on the live table, 183 rows of 710,691 in all: `uninsured_to_deposits` 144 rows outside [0, 1] (from -1.62 to 52.1, years 2002-2026, reporting errors), `brokered_to_deposits` 28 (mostly 1.00000x, max 70), `cre_loans_to_loans` 5 and `construction_loans_to_loans` 6 (just above 1.0). The features were not changed: tree models are robust to a few outliers and the cost of being wrong is a few noisy rows.
+- **Range warnings (kept as-is).** Four dbt range tests warn on the live table, 185 rows of 714,976 in all: `uninsured_to_deposits` 146 rows outside [0, 1] (from -1.62 to 52.1, years 2002-2026, reporting errors), `brokered_to_deposits` 28 (mostly 1.00000x, max 70), `cre_loans_to_loans` 5 and `construction_loans_to_loans` 6 (just above 1.0). The features were not changed: tree models are robust to a few outliers and the cost of being wrong is a few noisy rows.
 - **`texas_ratio` can be negative** when equity plus the loan-loss reserve is below 0 (the bank has no cushion left).
 - **`htm_unrealized_loss_to_equity` and `afs_unrealized_loss_to_equity` are 0 when the securities cost is 0**, so "no securities" looks the same as "no loss". `securities_to_assets` tells them apart.
 

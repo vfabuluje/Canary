@@ -25,11 +25,17 @@ class UploadReport:
     skipped: list[str] = field(default_factory=list)
 
 
+EXPECTED_TOP_DIRS = {"financials", "failures"}
+# Read straight from disk by the analyst and the dashboard; the warehouse never sees them.
+LOCAL_ONLY_DIRS = {"specialty", "concentration", "websites"}
+
+
 def plan_keys(root: Path) -> list[tuple[Path, str]]:
-    """Map each local *.parquet file under root to its S3 key, sorted by key."""
+    """Map each warehouse *.parquet file under root to its S3 key, sorted by key."""
     pairs = [
         (path, f"{KEY_PREFIX}/{path.relative_to(root).as_posix()}")
-        for path in root.rglob("*.parquet")
+        for top in sorted(EXPECTED_TOP_DIRS)
+        for path in (root / top).rglob("*.parquet")
         if path.is_file()
     ]
     return sorted(pairs, key=lambda pair: pair[1])
@@ -75,19 +81,16 @@ def sync(root: Path, bucket: str, s3_client) -> UploadReport:
     return report
 
 
-EXPECTED_TOP_DIRS = {"financials", "failures"}
-
-
 def check_root(root: Path) -> str | None:
     """Return an error message if root is not the raw data folder, else None."""
     root = root.resolve()
     if not root.is_dir():
         return f"upload root {root} is not a directory"
     top = {p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")}
-    if not top or not top <= EXPECTED_TOP_DIRS:
+    if not top & EXPECTED_TOP_DIRS or not top <= EXPECTED_TOP_DIRS | LOCAL_ONLY_DIRS:
         return (
-            f"upload root {root} must contain only the folders financials/ and/or "
-            f"failures/ (found: {sorted(top) or 'none'}); pass the data/raw folder"
+            f"upload root {root} must contain financials/ and/or failures/ and "
+            f"nothing unexpected (found: {sorted(top) or 'none'}); pass the data/raw folder"
         )
     if not plan_keys(root):
         return f"no .parquet files found under {root}; nothing to upload"
